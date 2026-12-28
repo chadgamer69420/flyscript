@@ -38,7 +38,15 @@ toggle.Activated:Connect(function()
 	toggle.Text = "Auto TP: " .. (autoTP and "ON" or "OFF")
 end)
 
+local COOLDOWN = 0.5
+local nextTP = 0
+
 local function teleport(item)
+	local now = os.clock()
+	local start = math.max(now, nextTP)
+	nextTP = start + COOLDOWN
+	if start > now then task.wait(start - now) end
+
 	local character = player.Character
 	if not (character and item:IsDescendantOf(workspace)) then return end
 	local cf = item:IsA("Model") and item:GetPivot()
