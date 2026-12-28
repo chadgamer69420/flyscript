@@ -6,8 +6,9 @@ local player = Players.LocalPlayer
 -- Empty = list every new small, collidable object
 local ITEM_NAMES = {}
 local MAX_SIZE = 8 -- ignore anything with a part longer than this (studs)
+local EXCLUDE = {"ChristmasChimney", "Trade Table", "ChristmasGiftBox", "ThiBall", "Tree", "Model"}
 
-local autoTP = true
+local autoTP = false
 local tracked = {}
 local isNew = setmetatable({}, {__mode = "k"})
 
@@ -62,6 +63,7 @@ end
 local function looksLikeItem(obj)
 	if not (obj:IsA("BasePart") or obj:IsA("Model") or obj:IsA("Tool")) then return false end
 	if isCharacterPart(obj) then return false end
+	if table.find(EXCLUDE, obj.Name) then return false end
 	if #ITEM_NAMES > 0 then
 		return table.find(ITEM_NAMES, obj.Name) ~= nil
 	end
@@ -84,7 +86,8 @@ local function add(item)
 
 	local button = Instance.new("TextButton")
 	button.Size = UDim2.new(1, -8, 0, 26)
-	button.Text = item.Name
+	local s = item:IsA("BasePart") and item.Size or item:IsA("Model") and item:GetExtentsSize()
+	button.Text = s and string.format("%s (%.1f, %.1f, %.1f)", item.Name, s.X, s.Y, s.Z) or item.Name
 	button.Parent = list
 	button.Activated:Connect(function() teleport(item) end)
 
