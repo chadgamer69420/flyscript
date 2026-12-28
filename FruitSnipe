@@ -7,7 +7,7 @@ local player = Players.LocalPlayer
 local ITEM_NAMES = {}
 local MAX_SIZE = 8 -- ignore anything with a part longer than this (studs)
 
-local autoTP = false
+local autoTP = true
 local tracked = {}
 local isNew = setmetatable({}, {__mode = "k"})
 
