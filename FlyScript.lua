@@ -137,3 +137,4 @@ RunService.RenderStepped:Connect(function()
 	velocity.VectorVelocity = direction * speed
 	orientation.CFrame = camera.CFrame.Rotation
 end)
+player.CharacterRemoving:Connect(stopFlying)
