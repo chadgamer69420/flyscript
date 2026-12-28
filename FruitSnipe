@@ -5,7 +5,7 @@ local player = Players.LocalPlayer
 -- Once you know the item names, add them here, e.g. {"Coin", "Gem"}
 -- Empty = list every new small, collidable object
 local ITEM_NAMES = {}
-local MAX_SIZE = 4 -- ignore anything with a part longer than this (studs)
+local MAX_SIZE = 8 -- ignore anything with a part longer than this (studs)
 
 local autoTP = false
 local tracked = {}
