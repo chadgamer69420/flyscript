@@ -18,7 +18,7 @@ local function applyPerk(name, character)
 			tool:Clone().Parent = player:WaitForChild("Backpack")
 		end
 	elseif name == "VIP" then
-		-- add your VIP perk here
+		Permanent Dragon
 	end
 end
 
