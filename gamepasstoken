@@ -1,0 +1,96 @@
+-- LocalScript: put in StarterPlayer > StarterPlayerScripts
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local player = Players.LocalPlayer
+local tokens = 1
+local owned = {}
+
+local PASSES = { "VIP", "SpeedBoost", "Sword" }
+
+local function applyPerk(name, character)
+	if name == "SpeedBoost" then
+		character:WaitForChild("Humanoid").WalkSpeed = 28
+	elseif name == "Sword" then
+		-- needs a Tool named "Sword" in ReplicatedStorage
+		local tool = ReplicatedStorage:FindFirstChild("Sword")
+		if tool then
+			tool:Clone().Parent = player:WaitForChild("Backpack")
+		end
+	elseif name == "VIP" then
+		-- add your VIP perk here
+	end
+end
+
+local gui = Instance.new("ScreenGui")
+gui.Name = "TokenShop"
+gui.ResetOnSpawn = false
+gui.Parent = player:WaitForChild("PlayerGui")
+
+local frame = Instance.new("Frame")
+frame.AnchorPoint = Vector2.new(0.5, 0.5)
+frame.Position = UDim2.fromScale(0.5, 0.5)
+frame.Size = UDim2.fromOffset(260, 60 + #PASSES * 45)
+frame.BackgroundColor3 = Color3.fromRGB(35, 35, 45)
+frame.Visible = false
+frame.Parent = gui
+
+local layout = Instance.new("UIListLayout")
+layout.Padding = UDim.new(0, 5)
+layout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+layout.SortOrder = Enum.SortOrder.LayoutOrder
+layout.Parent = frame
+
+local function make(class, text, order, parent)
+	local item = Instance.new(class)
+	item.Size = UDim2.new(1, -20, 0, 40)
+	item.LayoutOrder = order
+	item.Text = text
+	item.TextSize = 18
+	item.Font = Enum.Font.GothamBold
+	item.TextColor3 = Color3.new(1, 1, 1)
+	item.BackgroundColor3 = Color3.fromRGB(60, 90, 200)
+	item.Parent = parent
+	return item
+end
+
+local title = make("TextLabel", "", 0, frame)
+local toggle = make("TextButton", "Token Shop", 0, gui)
+toggle.Size = UDim2.fromOffset(140, 40)
+toggle.Position = UDim2.new(0, 10, 0.5, 0)
+toggle.Activated:Connect(function()
+	frame.Visible = not frame.Visible
+end)
+
+local buttons = {}
+local refresh
+for i, name in PASSES do
+	buttons[name] = make("TextButton", name, i, frame)
+	buttons[name].Activated:Connect(function()
+		if tokens < 1 or owned[name] then
+			return
+		end
+		tokens -= 999
+		owned[name] = true
+		player:SetAttribute("Pass_" .. name, true)
+		refresh()
+		if player.Character then
+			applyPerk(name, player.Character)
+		end
+	end)
+end
+
+function refresh()
+	title.Text = "Gamepass Tokens: " .. tokens
+	for name, button in buttons do
+		button.Text = owned[name] and (name .. " (owned)") or name
+	end
+end
+
+player.CharacterAdded:Connect(function(character)
+	task.wait() -- let the Backpack reset first
+	for name in owned do
+		task.spawn(applyPerk, name, character)
+	end
+end)
+refresh()
